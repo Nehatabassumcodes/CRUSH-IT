@@ -1,0 +1,25 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Uploaded files
+backend/uploads/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/

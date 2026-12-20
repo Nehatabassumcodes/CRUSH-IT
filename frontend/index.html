@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUSH IT — Crush Tasks. Capture Thoughts.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene-canvas" aria-label="CRUSH IT 3D Miniature Universe"></canvas>
+
+  <div class="webgl-fallback" id="webgl-fallback">
+    <h2>3D View Unavailable</h2>
+    <p>Your device or browser does not currently support WebGL. You can still navigate all six sections using the dock below.</p>
+  </div>
+
+  <header class="brand-bar">
+    <div class="brand-dot" aria-hidden="true"></div>
+    <h1>CRUSH IT</h1>
+    <span>Crush Tasks. Capture Thoughts.</span>
+  </header>
+
+  <aside class="spatial-panel" id="spatial-panel" aria-live="polite">
+    <div class="panel-eyebrow" id="panel-eyebrow">Home</div>
+    <h2 id="panel-title">Home Studio</h2>
+    <p id="panel-desc">A dreamy pastel miniature workspace with glowing favourites orbs and sunlit archway.</p>
+    <div class="panel-meta">
+      <span id="panel-index">01 / 06</span>
+      <span>Keys 1–6 or Dock</span>
+    </div>
+  </aside>
+
+  <!-- HOME Spatial Dashboard Overlay (visible on Home island) -->
+  <main class="home-overlay" id="home-overlay" aria-label="Home Workspace">
+    <section class="glass-card home-welcome">
+      <div class="panel-eyebrow">Home · Favourites</div>
+      <h2 id="home-greeting">Welcome back, Friend!</h2>
+      <p>Your thoughts, plans and little moments, all in one place.</p>
+    </section>
+
+    <section class="glass-card home-stats" aria-label="Quick Statistics">
+      <div class="stat-tile"><strong id="stat-notes">0</strong><span>Total Notes</span></div>
+      <div class="stat-tile"><strong id="stat-tasks">0</strong><span>Completed Tasks</span></div>
+      <div class="stat-tile"><strong id="stat-events">0</strong><span>Upcoming Events</span></div>
+      <div class="stat-tile"><strong id="stat-activities">0</strong><span>Activities</span></div>
+    </section>
+
+    <div class="home-feed-col">
+      <section class="glass-card">
+        <div class="card-head"><h3>Recent Activities</h3></div>
+        <ul class="activity-list" id="home-activities-list">
+          <li class="empty-state">Loading activities…</li>
+        </ul>
+      </section>
+      <section class="glass-card">
+        <div class="card-head"><h3>Upcoming Events</h3></div>
+        <ul class="event-list" id="home-upcoming-list">
+          <li class="empty-state">Loading events…</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="glass-card home-favs-card">
+      <div class="card-head"><h3>Favourite Notes</h3></div>
+      <div class="fav-grid" id="home-favourites-grid">
+        <p class="empty-state">Loading favourites…</p>
+      </div>
+    </section>
+
+    <section class="glass-card home-calendar-card" aria-label="Interactive Calendar">
+      <div class="card-head">
+        <h3 id="cal-month-label">Calendar</h3>
+        <div class="cal-nav">
+          <button type="button" class="mini-btn ghost" id="cal-today" title="Jump to today">Today</button>
+          <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month">‹</button>
+          <button type="button" class="icon-btn" id="cal-next" aria-label="Next month">›</button>
+          <button type="button" class="mini-btn" id="cal-add-event">+ Event</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-selected-events" id="cal-selected-events"></div>
+    </section>
+  </main>
+
+    <!-- NOTES Atelier Overlay (visible on Notes island) -->
+  <main class="notes-overlay" id="notes-overlay" aria-label="Notes Atelier">
+    <section class="glass-card notes-toolbar">
+      <div class="notes-toolbar-top">
+        <div class="notes-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-notes-tab="active">All Notes</button>
+          <button type="button" class="tab-btn" data-notes-tab="archived">Archived</button>
+          <button type="button" class="tab-btn" data-notes-tab="trash">Trash</button>
+        </div>
+        <div class="notes-actions">
+          <button type="button" class="mini-btn ghost" id="notes-cats-btn">Categories</button>
+          <button type="button" class="primary-btn" id="notes-new-btn" style="margin-top:0;">+ New Note</button>
+        </div>
+      </div>
+
+      <div class="notes-filters">
+        <input type="search" id="notes-search-input" class="notes-search" placeholder="Search notes…" />
+        <select id="notes-type-filter">
+          <option value="">All Types</option>
+          <option value="Text">Text</option>
+          <option value="Voice">Voice</option>
+          <option value="Audio">Audio</option>
+          <option value="Image">Image</option>
+          <option value="Video">Video</option>
+          <option value="AI">AI</option>
+          <option value="Checklist">Checklist</option>
+          <option value="Link">Link</option>
+        </select>
+        <select id="notes-category-filter">
+          <option value="">All Categories</option>
+        </select>
+        <select id="notes-sort-select">
+          <option value="updatedAt">Recently Updated</option>
+          <option value="createdAt">Newest First</option>
+          <option value="title">Title (A–Z)</option>
+        </select>
+        <div class="view-toggle">
+          <button type="button" class="icon-chip active" data-notes-view="grid" title="Grid View">⊞</button>
+          <button type="button" class="icon-chip" data-notes-view="list" title="List View">☰</button>
+        </div>
+      </div>
+
+      <div class="cat-pills-row" id="notes-category-pills"></div>
+    </section>
+
+    <section class="notes-container view-grid" id="notes-list-container" aria-live="polite"></section>
+  </main>
+
+    <!-- PROFILE Room Overlay -->
+  <main class="section-overlay" id="profile-overlay" aria-label="Profile Room">
+    <section class="glass-card section-toolbar">
+      <div class="notes-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-profile-tab="info">Personal Info</button>
+        <button type="button" class="tab-btn" data-profile-tab="archive">Archive</button>
+        <button type="button" class="tab-btn" data-profile-tab="trash">Trash</button>
+        <button type="button" class="tab-btn" data-profile-tab="settings">Settings</button>
+      </div>
+    </section>
+    <section class="glass-card section-body" id="profile-tab-content" aria-live="polite"></section>
+  </main>
+
+  <!-- SEARCH Observatory Overlay -->
+  <main class="section-overlay" id="search-overlay" aria-label="Search Portal">
+    <section class="glass-card search-portal-card">
+      <form id="global-search-form" class="search-portal-form">
+        <input type="search" id="global-search-input" class="search-hero-input" placeholder="Search notes, categories, tasks, and events…" />
+        <button type="submit" class="primary-btn" style="margin-top:0;">Search</button>
+      </form>
+      <div class="notes-filters" style="margin-top:10px;">
+        <select id="search-type-filter">
+          <option value="">All Note Types</option>
+          <option value="Text">Text</option>
+          <option value="Voice">Voice</option>
+          <option value="Audio">Audio</option>
+          <option value="Image">Image</option>
+          <option value="Video">Video</option>
+          <option value="AI">AI</option>
+          <option value="Checklist">Checklist</option>
+          <option value="Link">Link</option>
+        </select>
+        <input type="date" id="search-date-filter" />
+        <button type="button" class="mini-btn ghost" id="search-clear-btn">Clear</button>
+      </div>
+      <div class="cat-pills-row" id="search-recent-row" style="margin-top:10px;"></div>
+    </section>
+    <section class="search-results-grid" id="search-results-container" aria-live="polite"></section>
+  </main>
+
+  <!-- TO-DO LIST Planning Desk Overlay -->
+  <main class="section-overlay" id="todo-overlay" aria-label="To-Do List Planning Desk">
+    <section class="glass-card notes-toolbar">
+      <div class="notes-toolbar-top">
+        <div class="notes-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-todo-view="all">All</button>
+          <button type="button" class="tab-btn" data-todo-view="today">Today</button>
+          <button type="button" class="tab-btn" data-todo-view="upcoming">Upcoming</button>
+          <button type="button" class="tab-btn" data-todo-view="completed">Completed</button>
+        </div>
+        <div class="notes-actions">
+          <select id="todo-priority-filter">
+            <option value="">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <button type="button" class="primary-btn" id="todo-new-btn" style="margin-top:0;">+ New Task</button>
+        </div>
+      </div>
+      <div class="todo-stats-bar">
+        <span>Total: <strong id="todo-stat-total">0</strong></span>
+        <span>Completed: <strong id="todo-stat-done">0</strong></span>
+        <span>Pending: <strong id="todo-stat-pending">0</strong></span>
+        <div class="todo-progress-track"><div class="todo-progress-fill" id="todo-progress-fill"></div></div>
+      </div>
+    </section>
+    <section class="todo-list-container" id="todo-list-container" aria-live="polite"></section>
+  </main>
+
+    <!-- AI ASSISTANT Sanctuary Overlay -->
+  <main class="section-overlay" id="ai-overlay" aria-label="AI Assistant Sanctuary">
+    <section class="glass-card ai-header-card">
+      <div class="notes-toolbar-top">
+        <div>
+          <span class="panel-eyebrow" style="margin-bottom:4px;">AI Sanctuary</span>
+          <h2 style="font-family:'Outfit',sans-serif;font-size:21px;">Hey! I'm Crush. What can we create today?</h2>
+        </div>
+        <button type="button" class="mini-btn ghost" id="ai-clear-history">Clear Chat</button>
+      </div>
+      <div class="cat-pills-row" style="margin-top:10px;">
+        <button type="button" class="cat-pill active" data-ai-mode="chat">AI Chat</button>
+        <button type="button" class="cat-pill" data-ai-mode="ask_notes">Talk to Your Notes</button>
+        <button type="button" class="cat-pill" data-ai-mode="generate_note">Generate Note</button>
+        <button type="button" class="cat-pill" data-ai-mode="summarize">Summarize</button>
+        <button type="button" class="cat-pill" data-ai-mode="rewrite">Rewrite</button>
+        <button type="button" class="cat-pill" data-ai-mode="grammar">Grammar</button>
+        <button type="button" class="cat-pill" data-ai-mode="key_points">Key Points</button>
+        <button type="button" class="cat-pill" data-ai-mode="checklist">Checklist</button>
+        <button type="button" class="cat-pill" data-ai-mode="study_plan">Study Plan</button>
+        <button type="button" class="cat-pill" data-ai-mode="organize">Organize Notes</button>
+      </div>
+    </section>
+
+    <section class="glass-card ai-chat-card">
+      <div class="ai-messages" id="ai-chat-messages" aria-live="polite"></div>
+      <form id="ai-chat-form" class="search-portal-form" style="margin-top:10px;">
+        <input type="text" id="ai-prompt-input" class="search-hero-input" placeholder="Type your prompt for AI Chat…" />
+        <button type="submit" class="primary-btn" style="margin-top:0;">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Global Quick Add Floating Action Button -->
+  <div class="quick-add-wrap">
+    <div class="quick-add-menu" id="quick-add-menu" role="menu">
+      <button type="button" data-action="text"><i data-lucide="file-text"></i> Text Note</button>
+      <button type="button" data-action="voice"><i data-lucide="mic"></i> Voice Note</button>
+      <button type="button" data-action="image"><i data-lucide="image"></i> Upload Image</button>
+      <button type="button" data-action="video"><i data-lucide="video"></i> Upload Video</button>
+      <button type="button" data-action="task"><i data-lucide="check-square"></i> Create Task</button>
+      <button type="button" data-action="event"><i data-lucide="calendar-plus"></i> Add Event</button>
+      <button type="button" data-action="ai"><i data-lucide="sparkles"></i> Generate AI Note</button>
+    </div>
+    <button type="button" class="quick-add-btn" id="quick-add-btn" aria-label="Quick Add" aria-expanded="false">
+      <i data-lucide="plus"></i>
+    </button>
+  </div>
+
+  <!-- Shared Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Quick Add</h3>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-pill" id="toast-pill" role="status" aria-live="polite"></div>
+  <div class="panel-hint" id="panel-hint">Click any floating island or use the dock below to fly through the universe</div>
+  <div class="hover-pill" id="hover-pill" aria-hidden="true"></div>
+
+  <nav class="nav-dock" aria-label="Spatial Universe Navigation">
+    <button class="nav-btn active" data-loc="home" aria-label="Home">
+      <i data-lucide="home"></i>
+      <span class="active-dot"></span>
+      <span class="tooltip">Home</span>
+    </button>
+    <button class="nav-btn" data-loc="notes" aria-label="Notes">
+      <i data-lucide="notebook-pen"></i>
+      <span class="active-dot"></span>
+      <span class="tooltip">Notes</span>
+    </button>
+    <button class="nav-btn" data-loc="profile" aria-label="Profile">
+      <i data-lucide="user-round"></i>
+      <span class="active-dot"></span>
+      <span class="tooltip">Profile</span>
+    </button>
+    <button class="nav-btn" data-loc="search" aria-label="Search">
+      <i data-lucide="search"></i>
+      <span class="active-dot"></span>
+      <span class="tooltip">Search</span>
+    </button>
+    <button class="nav-btn" data-loc="todo" aria-label="To-Do List">
+      <i data-lucide="check-square"></i>
+      <span class="active-dot"></span>
+      <span class="tooltip">To-Do List</span>
+    </button>
+    <button class="nav-btn" data-loc="ai" aria-label="AI Assistant">
+      <i data-lucide="sparkles"></i>
+      <span class="active-dot"></span>
+      <span class="tooltip">AI Assistant</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
